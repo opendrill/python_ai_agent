@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+from prompts import system_prompt
 import argparse
 
 parser = argparse.ArgumentParser(description="Chatbot")
@@ -15,6 +16,10 @@ if api_key == None:
 
 messages = [
     {
+        "role": "system",
+        "content": system_prompt
+    },
+    {
         "role": "user",
         "content": args.user_prompt
     },
@@ -28,8 +33,10 @@ response = client.chat.completions.create(
     #The LLM model to query.
     model="openrouter/free",
     #Messages to send, list of dicts.
-    messages=messages,
-)
+    messages=messages, 
+    #lower the temp, the more deterministic the output will be.
+    temperature=0,
+    )
 
 if args.verbose:
     print(f"User prompt: {args.user_prompt}")
