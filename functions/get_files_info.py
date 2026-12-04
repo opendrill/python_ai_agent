@@ -1,5 +1,23 @@
 import os
 
+schema_get_files_info = {
+    "type": "function",
+    "function": {
+        "name": "get_files_info",
+        "description": "Lists files in a specified directory, this is relative to the working directory. The file information given is; the file name, the file size, and whether or not it's a directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "directory": {
+                    "type": "string",
+                    "description": "Directory path to list files from, this is relative to the working directory. The default directory is the working directory.",
+                },
+            "required": ["directory"],
+            },
+        },
+    },
+}
+
 #Restricting what directories and files the LLM can interact with.
 #Working_directory is the scope the LLM can do things within.
 #directory is the specific directory to look for.

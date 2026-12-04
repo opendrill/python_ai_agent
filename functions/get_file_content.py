@@ -1,5 +1,23 @@
 import os
 
+schema_get_file_content = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "Outputs the contents of a specified file, this is relative to the working directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file": {
+                    "type": "string",
+                    "description": "File to output the contents of, this is relative to the working directory. The default directory is the working directory.",
+                },
+            "required": ["file"],
+            },
+        },
+    },
+}
+
 def get_file_content(working_directory: str, file: str) -> str:
     #checks again
     try:

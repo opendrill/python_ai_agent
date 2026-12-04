@@ -1,8 +1,24 @@
+import argparse
+import json
 import os
+
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
-import argparse
+from call_function import call_function
+
+#Capabilities
+from functions.get_file_content import schema_get_file_content
+from functions.get_files_info import schema_get_files_info
+from functions.run_python_file import schema_run_python_file
+from functions.write_file import schema_write_file
+
+available_functions = [
+    schema_get_file_content,
+    schema_get_files_info,
+    schema_run_python_file,
+    schema_write_file,
+]
 
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
@@ -12,7 +28,10 @@ args = parser.parse_args()
 load_dotenv()
 api_key = os.environ.get("API_KEY")
 if api_key == None:
-    raise RuntimeError("Openrouter API key not found.")
+    raise RuntimeError("API key not found.")
+
+#The client to use. Openrouter uses OpenAI's SDK.
+client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
 messages = [
     {
@@ -25,9 +44,6 @@ messages = [
     },
 ]
 
-#The client to use. Openrouter uses OpenAI's SDK.
-client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
-
 #LLM's response 
 response = client.chat.completions.create(
     #The LLM model to query.
@@ -36,10 +52,22 @@ response = client.chat.completions.create(
     messages=messages, 
     #lower the temp, the more deterministic the output will be.
     temperature=0,
+    #functions the llm can use.
+    tools=available_functions,
     )
+message = response.choices[0].message
 
-if args.verbose:
-    print(f"User prompt: {args.user_prompt}")
-    print(f"Prompt tokens: {response.usage.prompt_tokens}")
-    print(f"Response tokens: {response.usage.completion_tokens}")
-print(f"Response: {response.choices[0].message.content}")
+#Either runs a function or outputs a response.
+if message.tool_calls:
+    for tool_call in message.tool_calls:
+        result_message = call_function(tool_call, args.verbose)
+        if not result_message["content"]:
+            raise Exception("No content returned.")
+        if args.verbose:
+            print(f"-> {result_message['content']}")
+else:
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+        print(f"Prompt tokens: {response.usage.prompt_tokens}")
+        print(f"Response tokens: {response.usage.completion_tokens}")
+    print(f"Response: {message.content}")
