@@ -25,8 +25,11 @@ def call_function(tool_call, verbose: bool = False) -> dict:
             "tool_call_id": tool_call.id,
             "content": f"Error: Unknown function: {function_name}",
         }
-    function_args["working_directory"] = "./"
-    result = function_map[function_name](**function_args)
+    function_args["working_directory"] = "./" #put the root of what you want the agent to have access to here.
+    try:
+        result = function_map[function_name](**function_args)
+    except Exception as e:
+        result = f"Error executing {function_name}: {e}"
     return {
         "role": "tool",
         "tool_call_id": tool_call.id,

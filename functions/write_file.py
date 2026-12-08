@@ -17,6 +17,7 @@ schema_write_file = {
                     "description": "The information to be written to the file, this will overwrite the file's current contents.",
                 },            
             },
+            "required": ["file_path", "content"],
         },
     },
 }

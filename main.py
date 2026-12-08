@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 import os
 
 from dotenv import load_dotenv
@@ -23,6 +24,7 @@ available_functions = [
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
 parser.add_argument("-v", "--verbose", dest="verbose", action="store_true", help="Enable verbose mode")
+parser.add_argument("-i", "--iterations", type=int, dest="iterations", default=20, help="Maximum number of times a model can iterate through responses, default=20")
 args = parser.parse_args()
 
 load_dotenv()
@@ -44,30 +46,37 @@ messages = [
     },
 ]
 
-#LLM's response 
-response = client.chat.completions.create(
-    #The LLM model to query.
-    model="openrouter/free",
-    #Messages to send, list of dicts.
-    messages=messages, 
-    #lower the temp, the more deterministic the output will be.
-    temperature=0,
-    #functions the llm can use.
-    tools=available_functions,
-    )
-message = response.choices[0].message
-
-#Either runs a function or outputs a response.
-if message.tool_calls:
-    for tool_call in message.tool_calls:
-        result_message = call_function(tool_call, args.verbose)
-        if not result_message["content"]:
-            raise Exception("No content returned.")
+for m in range(args.iterations):
+    #LLM's response 
+    response = client.chat.completions.create(
+        #The LLM model to query.
+        model="openrouter/free",
+        #Messages to send, list of dicts.
+        messages=messages, 
+        #lower the temp, the more deterministic the output will be.
+        temperature=0,
+        #functions the llm can use.
+        tools=available_functions,
+        )
+    message = response.choices[0].message
+    messages.append(message)
+    #Either runs a function or outputs a response.
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            result_message = call_function(tool_call, args.verbose)
+            if not result_message["content"]:
+                raise Exception("No content returned.")
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+            messages.append(result_message)
+    else:
         if args.verbose:
-            print(f"-> {result_message['content']}")
+            print(f"User prompt: {args.user_prompt}")
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}")
+        print(f"Response: {message.content}")
+        break
+
 else:
-    if args.verbose:
-        print(f"User prompt: {args.user_prompt}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-    print(f"Response: {message.content}")
+    print(f"Agent either ran out of tokens or hit max iterations value ()")
+    sys.exit(1) #1 for error 0 for success

@@ -28,7 +28,6 @@ def run_python_file(working_directory: str, file_path: str, args: list[str] | No
         absolute_path = os.path.abspath(working_directory)
         joined_path = os.path.join(absolute_path, file_path)
         target_path = os.path.normpath(joined_path)
-        
         in_working_dir = os.path.commonpath([absolute_path, target_path]) == absolute_path
         if not in_working_dir:
             return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
