@@ -47,19 +47,29 @@ messages = [
 ]
 
 for m in range(args.iterations):
-    #LLM's response 
-    response = client.chat.completions.create(
-        #The LLM model to query.
-        model="openrouter/free",
-        #Messages to send, list of dicts.
-        messages=messages, 
-        #lower the temp, the more deterministic the output will be.
-        temperature=0,
-        #functions the llm can use.
-        tools=available_functions,
-        )
+    #LLM's response
+    try: 
+        response = client.chat.completions.create(
+            #The LLM model to query.
+            model="openrouter/free",
+            #Messages to send, list of dicts.
+            messages=messages, 
+            #lower the temp, the more deterministic the output will be.
+            temperature=0,
+            #functions the llm can use.
+            tools=available_functions,
+            )
+    except Exception as e:
+        print(f"Request failed: {e}")
+        sys.exit(1)
+        
+    if response.choices[0].finish_reason == "length":
+        print("Ran out of tokens.")
+        sys.exit(1)
+
     message = response.choices[0].message
     messages.append(message)
+    
     #Either runs a function or outputs a response.
     if message.tool_calls:
         for tool_call in message.tool_calls:
@@ -76,7 +86,6 @@ for m in range(args.iterations):
             print(f"Response tokens: {response.usage.completion_tokens}")
         print(f"Response: {message.content}")
         break
-
 else:
-    print(f"Agent either ran out of tokens or hit max iterations value ()")
+    print(f"Agent hit max iterations value: {args.iterations}")
     sys.exit(1) #1 for error 0 for success

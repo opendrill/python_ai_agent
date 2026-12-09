@@ -12,8 +12,8 @@ schema_get_file_content = {
                     "type": "string",
                     "description": "File to output the contents of, this is relative to the working directory. The default directory is the working directory.",
                 },
-            "required": ["file"],
             },
+        "required": ["file"],
         },
     },
 }

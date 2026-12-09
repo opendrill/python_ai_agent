@@ -14,7 +14,8 @@ schema_run_python_file = {
                     "description": "The filepath of the python file that will be ran.",
                 },
                 "args": {
-                    "type": "string",
+                    "type": "array",
+                    "items": {"type": "string"},
                     "description": "Arguments to be passed to the function.",
                 }
             },
@@ -47,7 +48,7 @@ def run_python_file(working_directory: str, file_path: str, args: list[str] | No
         
         output = []
         if result.returncode != 0:
-            output.append(f"Process exitied with code {result.returncode}")
+            output.append(f"Process exited with code {result.returncode}")
         if not result.stdout and not result.stderr:
             output.append("No output produced")
         

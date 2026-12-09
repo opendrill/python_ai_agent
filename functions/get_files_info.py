@@ -12,8 +12,8 @@ schema_get_files_info = {
                     "type": "string",
                     "description": "Directory path to list files from, this is relative to the working directory. The default directory is the working directory.",
                 },
-            "required": ["directory"],
             },
+        "required": ["directory"],
         },
     },
 }
