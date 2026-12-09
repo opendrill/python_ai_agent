@@ -1,5 +1,5 @@
 # Basic AI Coding Agent
-This is a basic AI agent I made to learn more about LLMs, the OpenAI SDK, and how they can be utilised.
+This is a basic AI agent that uses openrouter's api and free models. I made it to learn more about LLMs, the OpenAI SDK, and how they can be utilised.
 
 ### WARNING:
 Please do not use this for anything serious, I made this just to get a better understanding of how agents work and there are definitely security problems I have not accounted for.
