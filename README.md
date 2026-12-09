@@ -7,10 +7,10 @@ Please do not use this for anything serious, I made this just to get a better un
 ### Setup:
 - git clone https://github.com/opendrill/python_ai_agent.git
 - cd python_ai_agent
-- python -m venv venv
+- python -m venv .venv
 - source .venv/bin/activate
 - pip install -r requirements.txt
-- mkdir .env
+- touch .env
 - echo "API_KEY='paste your api key here'" > .env
 
 ### Using The Agent:
@@ -24,7 +24,7 @@ python3 main.py "Prompt goes here"
 ```
 Here is an example with arguments, -v is for verbose, -i is for max loop iterations:
 ```bash
-python3 main.py -v -i 20
+python3 main.py -v -i 20 "Prompt goes here"
 ```
 
 ### Guardrails:
