@@ -31,3 +31,7 @@ python3 main.py -v -i 20
 - A working directory can be specified within call_function.py on line 28, the agent is restricted to working within this directory only. It cannot use the functions to interact with any directories or files outside of this directory.
 - Python scripts the agent can run with functions/run_python_file.py have a timeout of 30 seconds.
 - When overwriting files it will prompt for permission in the terminal.
+
+### Example:
+In this example I pointed the LLM at a Python calculator project with a bug (I did not write the calculator). I instructed the agent to fix the bug without giving it any information on what the bug was, it was able to find the file, read it, and rewrite it with the bug fixed. See evidence:
+![ai-agent-proof](ai-agent-proof.png)
