@@ -62,7 +62,7 @@ for m in range(args.iterations):
     except Exception as e:
         print(f"Request failed: {e}")
         sys.exit(1)
-        
+
     if response.choices[0].finish_reason == "length":
         print("Ran out of tokens.")
         sys.exit(1)
@@ -86,6 +86,6 @@ for m in range(args.iterations):
             print(f"Response tokens: {response.usage.completion_tokens}")
         print(f"Response: {message.content}")
         break
-else:
+else: #if the for loop breaks:
     print(f"Agent hit max iterations value: {args.iterations}")
     sys.exit(1) #1 for error 0 for success
